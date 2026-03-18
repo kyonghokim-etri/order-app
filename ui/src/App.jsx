@@ -5,64 +5,81 @@ import americanoHotImg from './assets/americano-hot.jpg'
 import caffeLatteImg from './assets/caffe-latte.jpg'
 
 function App() {
-  const menus = [
-    {
-      id: 'ame-ice',
-      name: '아메리카노(ICE)',
-      price: 4000,
-      description: '간단한 설명...',
-      imageUrl: americanoIceImg,
-      options: [
-        { id: 'shot', name: '샷 추가', deltaPrice: 500 },
-        { id: 'syrup', name: '시럽 추가', deltaPrice: 0 },
-      ],
-    },
-    {
-      id: 'ame-hot',
-      name: '아메리카노(HOT)',
-      price: 4000,
-      description: '간단한 설명...',
-      imageUrl: americanoHotImg,
-      options: [
-        { id: 'shot', name: '샷 추가', deltaPrice: 500 },
-        { id: 'syrup', name: '시럽 추가', deltaPrice: 0 },
-      ],
-    },
-    {
-      id: 'latte',
-      name: '카페라떼',
-      price: 5000,
-      description: '간단한 설명...',
-      imageUrl: caffeLatteImg,
-      options: [
-        { id: 'shot', name: '샷 추가', deltaPrice: 500 },
-        { id: 'vanilla', name: '바닐라 추가', deltaPrice: 700 },
-      ],
-    },
-  ]
+  const imageByMenuName = React.useMemo(
+    () => ({
+      '아메리카노(ICE)': americanoIceImg,
+      '아메리카노(HOT)': americanoHotImg,
+      카페라떼: caffeLatteImg,
+    }),
+    [],
+  )
 
   const formatWon = (value) => `${Number(value).toLocaleString('ko-KR')}원`
 
   const [activeTab, setActiveTab] = React.useState('order')
+  const [menus, setMenus] = React.useState([])
+  const [isMenusLoading, setIsMenusLoading] = React.useState(false)
+  const [menusError, setMenusError] = React.useState('')
   const [selectedOptionsByMenuId, setSelectedOptionsByMenuId] = React.useState(() => ({}))
   const [cart, setCart] = React.useState([])
 
-  // 관리자 화면용 더미 재고/주문 상태
-  const [inventory, setInventory] = React.useState({
-    'ame-ice': 10,
-    'ame-hot': 10,
-    latte: 10,
-  })
+  const [adminOrders, setAdminOrders] = React.useState([])
+  const [isOrdersLoading, setIsOrdersLoading] = React.useState(false)
+  const [ordersError, setOrdersError] = React.useState('')
 
-  const [adminOrders, setAdminOrders] = React.useState([
-    {
-      id: 'o-1',
-      createdAt: '7월 31일 13:00',
-      summary: '아메리카노(ICE) x 1',
-      totalPrice: 4000,
-      status: '주문 접수', // '주문 접수' | '제조 중' | '제조 완료'
-    },
-  ])
+  const apiFetch = React.useCallback(async (url, options) => {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(options?.headers ?? {}) },
+      ...options,
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      const message = data?.error || `HTTP ${res.status}`
+      throw new Error(message)
+    }
+    return data
+  }, [])
+
+  const loadMenus = React.useCallback(async () => {
+    setIsMenusLoading(true)
+    setMenusError('')
+    try {
+      const data = await apiFetch('/api/menus')
+      const nextMenus = (data?.menus ?? []).map((m) => ({
+        ...m,
+        imageUrl: imageByMenuName[m.name] ?? m.imageUrl ?? '',
+      }))
+      setMenus(nextMenus)
+    } catch (e) {
+      setMenusError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setIsMenusLoading(false)
+    }
+  }, [apiFetch, imageByMenuName])
+
+  const loadAdminOrders = React.useCallback(async () => {
+    setIsOrdersLoading(true)
+    setOrdersError('')
+    try {
+      const data = await apiFetch('/api/admin/orders')
+      setAdminOrders(data?.orders ?? [])
+    } catch (e) {
+      setOrdersError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setIsOrdersLoading(false)
+    }
+  }, [apiFetch])
+
+  React.useEffect(() => {
+    loadMenus()
+  }, [loadMenus])
+
+  React.useEffect(() => {
+    if (activeTab === 'admin') {
+      loadAdminOrders()
+      if (menus.length === 0) loadMenus()
+    }
+  }, [activeTab, loadAdminOrders, loadMenus, menus.length])
 
   const toggleOption = (menuId, optionId) => {
     setSelectedOptionsByMenuId((prev) => {
@@ -108,16 +125,41 @@ function App() {
 
   const submitOrder = () => {
     if (cart.length === 0) return
-    window.alert('주문이 완료되었습니다.')
-    setCart([])
+    ;(async () => {
+      try {
+        const items = cart.map((item) => ({
+          menuId: item.menuId,
+          quantity: item.quantity,
+          optionIds: item.options.map((o) => o.id),
+        }))
+        await apiFetch('/api/orders', { method: 'POST', body: JSON.stringify({ items }) })
+        window.alert('주문이 완료되었습니다.')
+        setCart([])
+        await loadMenus()
+        await loadAdminOrders()
+      } catch (e) {
+        window.alert(e instanceof Error ? e.message : String(e))
+      }
+    })()
   }
 
   const changeStock = (menuId, delta) => {
-    setInventory((prev) => {
-      const current = prev[menuId] ?? 0
-      const next = Math.max(0, current + delta)
-      return { ...prev, [menuId]: next }
-    })
+    ;(async () => {
+      try {
+        const data = await apiFetch(`/api/admin/menus/${menuId}/stock`, {
+          method: 'PATCH',
+          body: JSON.stringify({ delta }),
+        })
+        const nextStock = data?.menu?.stock
+        if (typeof nextStock === 'number') {
+          setMenus((prev) => prev.map((m) => (m.id === menuId ? { ...m, stock: nextStock } : m)))
+        } else {
+          await loadMenus()
+        }
+      } catch (e) {
+        window.alert(e instanceof Error ? e.message : String(e))
+      }
+    })()
   }
 
   const getStockStatus = (count) => {
@@ -127,32 +169,41 @@ function App() {
   }
 
   const startMaking = (orderId) => {
-    setAdminOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId && order.status === '주문 접수'
-          ? { ...order, status: '제조 중' }
-          : order,
-      ),
-    )
+    ;(async () => {
+      try {
+        await apiFetch(`/api/admin/orders/${orderId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'MAKING' }),
+        })
+        await loadAdminOrders()
+      } catch (e) {
+        window.alert(e instanceof Error ? e.message : String(e))
+      }
+    })()
   }
 
   const finishMaking = (orderId) => {
-    setAdminOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId && order.status === '제조 중'
-          ? { ...order, status: '제조 완료' }
-          : order,
-      ),
-    )
+    ;(async () => {
+      try {
+        await apiFetch(`/api/admin/orders/${orderId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'DONE' }),
+        })
+        await loadAdminOrders()
+      } catch (e) {
+        window.alert(e instanceof Error ? e.message : String(e))
+      }
+    })()
   }
 
   const adminSummary = React.useMemo(() => {
     const total = adminOrders.length
     const byStatus = adminOrders.reduce(
       (acc, o) => {
-        if (o.status === '주문 접수') acc.accepted += 1
-        if (o.status === '제조 중') acc.making += 1
-        if (o.status === '제조 완료') acc.done += 1
+        const label = o.statusLabel ?? o.status
+        if (label === '주문 접수') acc.accepted += 1
+        if (label === '제조 중') acc.making += 1
+        if (label === '제조 완료') acc.done += 1
         return acc
       },
       { accepted: 0, making: 0, done: 0 },
@@ -191,14 +242,24 @@ function App() {
       {activeTab === 'order' ? (
         <main className="page">
           <section className="menuGrid" aria-label="메뉴 목록">
-            {menus.map((menu) => {
+            {isMenusLoading ? (
+              <div className="menuLoading">메뉴를 불러오는 중...</div>
+            ) : menusError ? (
+              <div className="menuError">
+                메뉴를 불러오지 못했습니다. ({menusError}){' '}
+                <button type="button" className="tabBtn" onClick={loadMenus}>
+                  다시 시도
+                </button>
+              </div>
+            ) : (
+              menus.map((menu) => {
               const selectedOptionIds = new Set(selectedOptionsByMenuId[menu.id] ?? [])
               return (
                 <article key={menu.id} className="menuCard">
                   <div className="menuImage">
                     <img
                       className="menuImageImg"
-                      src={menu.imageUrl}
+                      src={menu.imageUrl || americanoIceImg}
                       alt={`${menu.name} 이미지`}
                       loading="lazy"
                       decoding="async"
@@ -234,7 +295,8 @@ function App() {
                   </button>
                 </article>
               )
-            })}
+            })
+            )}
           </section>
 
           <section className="cartBox" aria-label="장바구니">
@@ -281,6 +343,7 @@ function App() {
         </main>
       ) : (
         <main className="page">
+          {adminOrders.length === 0 && !isOrdersLoading && !ordersError ? null : null}
           {/* 관리자 대시보드 */}
           <section className="adminSection">
             <h2 className="adminSectionTitle">관리자 대시보드</h2>
@@ -309,7 +372,7 @@ function App() {
             <h2 className="adminSectionTitle">재고 현황</h2>
             <div className="inventoryGrid">
               {menus.map((menu) => {
-                const count = inventory[menu.id] ?? 0
+                const count = menu.stock ?? 0
                 const stockStatus = getStockStatus(count)
                 return (
                   <article key={menu.id} className="inventoryCard">
@@ -350,17 +413,33 @@ function App() {
           <section className="adminSection">
             <h2 className="adminSectionTitle">주문 현황</h2>
             <div className="orderList">
-              {adminOrders.length === 0 ? (
+              {isOrdersLoading ? (
+                <div className="orderEmpty">주문을 불러오는 중...</div>
+              ) : ordersError ? (
+                <div className="orderEmpty">
+                  주문을 불러오지 못했습니다. ({ordersError}){' '}
+                  <button type="button" className="tabBtn" onClick={loadAdminOrders}>
+                    다시 시도
+                  </button>
+                </div>
+              ) : adminOrders.length === 0 ? (
                 <div className="orderEmpty">현재 접수된 주문이 없습니다.</div>
               ) : (
                 adminOrders.map((order) => (
                   <div key={order.id} className="orderRow">
-                    <div className="orderDate">{order.createdAt}</div>
+                    <div className="orderDate">
+                      {new Date(order.orderedAt).toLocaleString('ko-KR', {
+                        month: 'numeric',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
                     <div className="orderSummary">{order.summary}</div>
                     <div className="orderPrice">{formatWon(order.totalPrice)}</div>
                     <div className="orderStatusArea">
-                      <span className="orderStatusText">{order.status}</span>
-                      {order.status === '주문 접수' && (
+                      <span className="orderStatusText">{order.statusLabel ?? order.status}</span>
+                      {(order.statusLabel ?? order.status) === '주문 접수' && (
                         <button
                           type="button"
                           className="primaryBtn orderActionBtn"
@@ -369,7 +448,7 @@ function App() {
                           제조 시작
                         </button>
                       )}
-                      {order.status === '제조 중' && (
+                      {(order.statusLabel ?? order.status) === '제조 중' && (
                         <button
                           type="button"
                           className="primaryBtn orderActionBtn"
