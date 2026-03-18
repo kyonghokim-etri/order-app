@@ -136,6 +136,16 @@ function App() {
     )
   }
 
+  const finishMaking = (orderId) => {
+    setAdminOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId && order.status === '제조 중'
+          ? { ...order, status: '제조 완료' }
+          : order,
+      ),
+    )
+  }
+
   const adminSummary = React.useMemo(() => {
     const total = adminOrders.length
     const byStatus = adminOrders.reduce(
@@ -186,7 +196,13 @@ function App() {
               return (
                 <article key={menu.id} className="menuCard">
                   <div className="menuImage">
-                    <img className="menuImageImg" src={menu.imageUrl} alt={`${menu.name} 이미지`} />
+                    <img
+                      className="menuImageImg"
+                      src={menu.imageUrl}
+                      alt={`${menu.name} 이미지`}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div className="menuTitle">{menu.name}</div>
                   <div className="menuPrice">{formatWon(menu.price)}</div>
@@ -351,6 +367,15 @@ function App() {
                           onClick={() => startMaking(order.id)}
                         >
                           제조 시작
+                        </button>
+                      )}
+                      {order.status === '제조 중' && (
+                        <button
+                          type="button"
+                          className="primaryBtn orderActionBtn"
+                          onClick={() => finishMaking(order.id)}
+                        >
+                          제조 완료
                         </button>
                       )}
                     </div>
