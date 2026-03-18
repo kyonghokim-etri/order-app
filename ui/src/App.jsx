@@ -27,8 +27,12 @@ function App() {
   const [isOrdersLoading, setIsOrdersLoading] = React.useState(false)
   const [ordersError, setOrdersError] = React.useState('')
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_BASE_URL?.trim() || 'https://order-app-backend-q1il.onrender.com'
+
   const apiFetch = React.useCallback(async (url, options) => {
-    const res = await fetch(url, {
+    const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`
+    const res = await fetch(fullUrl, {
       headers: { 'Content-Type': 'application/json', ...(options?.headers ?? {}) },
       ...options,
     })
@@ -38,7 +42,7 @@ function App() {
       throw new Error(message)
     }
     return data
-  }, [])
+  }, [API_BASE_URL])
 
   const loadMenus = React.useCallback(async () => {
     setIsMenusLoading(true)
