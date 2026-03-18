@@ -47,6 +47,23 @@ function App() {
   const [selectedOptionsByMenuId, setSelectedOptionsByMenuId] = React.useState(() => ({}))
   const [cart, setCart] = React.useState([])
 
+  // 관리자 화면용 더미 재고/주문 상태
+  const [inventory, setInventory] = React.useState({
+    'ame-ice': 10,
+    'ame-hot': 10,
+    latte: 10,
+  })
+
+  const [adminOrders, setAdminOrders] = React.useState([
+    {
+      id: 'o-1',
+      createdAt: '7월 31일 13:00',
+      summary: '아메리카노(ICE) x 1',
+      totalPrice: 4000,
+      status: '주문 접수', // '주문 접수' | '제조 중' | '제조 완료'
+    },
+  ])
+
   const toggleOption = (menuId, optionId) => {
     setSelectedOptionsByMenuId((prev) => {
       const prevSet = new Set(prev[menuId] ?? [])
@@ -94,6 +111,48 @@ function App() {
     window.alert('주문이 완료되었습니다.')
     setCart([])
   }
+
+  const changeStock = (menuId, delta) => {
+    setInventory((prev) => {
+      const current = prev[menuId] ?? 0
+      const next = Math.max(0, current + delta)
+      return { ...prev, [menuId]: next }
+    })
+  }
+
+  const getStockStatus = (count) => {
+    if (count === 0) return '품절'
+    if (count < 5) return '주의'
+    return '정상'
+  }
+
+  const startMaking = (orderId) => {
+    setAdminOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId && order.status === '주문 접수'
+          ? { ...order, status: '제조 중' }
+          : order,
+      ),
+    )
+  }
+
+  const adminSummary = React.useMemo(() => {
+    const total = adminOrders.length
+    const byStatus = adminOrders.reduce(
+      (acc, o) => {
+        if (o.status === '주문 접수') acc.accepted += 1
+        if (o.status === '제조 중') acc.making += 1
+        if (o.status === '제조 완료') acc.done += 1
+        return acc
+      },
+      { accepted: 0, making: 0, done: 0 },
+    )
+
+    return {
+      total,
+      ...byStatus,
+    }
+  }, [adminOrders])
 
   return (
     <div className="appShell">
@@ -206,9 +265,99 @@ function App() {
         </main>
       ) : (
         <main className="page">
-          <section className="placeholder">
-            <h2 className="placeholderTitle">관리자</h2>
-            <p className="placeholderDesc">관리자 화면은 다음 단계에서 구현합니다.</p>
+          {/* 관리자 대시보드 */}
+          <section className="adminSection">
+            <h2 className="adminSectionTitle">관리자 대시보드</h2>
+            <div className="adminDashboardRow">
+              <div className="adminStatCard">
+                <div className="adminStatLabel">총 주문</div>
+                <div className="adminStatValue">{adminSummary.total}</div>
+              </div>
+              <div className="adminStatCard">
+                <div className="adminStatLabel">주문 접수</div>
+                <div className="adminStatValue">{adminSummary.accepted}</div>
+              </div>
+              <div className="adminStatCard">
+                <div className="adminStatLabel">제조 중</div>
+                <div className="adminStatValue">{adminSummary.making}</div>
+              </div>
+              <div className="adminStatCard">
+                <div className="adminStatLabel">제조 완료</div>
+                <div className="adminStatValue">{adminSummary.done}</div>
+              </div>
+            </div>
+          </section>
+
+          {/* 재고 현황 */}
+          <section className="adminSection">
+            <h2 className="adminSectionTitle">재고 현황</h2>
+            <div className="inventoryGrid">
+              {menus.map((menu) => {
+                const count = inventory[menu.id] ?? 0
+                const stockStatus = getStockStatus(count)
+                return (
+                  <article key={menu.id} className="inventoryCard">
+                    <div className="inventoryName">{menu.name}</div>
+                    <div className="inventoryCountRow">
+                      <span className="inventoryCount">{count}개</span>
+                      <span
+                        className={`stockStatusTag stockStatus-${stockStatus}`}
+                      >
+                        {stockStatus}
+                      </span>
+                    </div>
+                    <div className="inventoryActions">
+                      <button
+                        type="button"
+                        className="squareBtn"
+                        onClick={() => changeStock(menu.id, 1)}
+                        aria-label={`${menu.name} 재고 증가`}
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        className="squareBtn"
+                        onClick={() => changeStock(menu.id, -1)}
+                        aria-label={`${menu.name} 재고 감소`}
+                      >
+                        -
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* 주문 현황 */}
+          <section className="adminSection">
+            <h2 className="adminSectionTitle">주문 현황</h2>
+            <div className="orderList">
+              {adminOrders.length === 0 ? (
+                <div className="orderEmpty">현재 접수된 주문이 없습니다.</div>
+              ) : (
+                adminOrders.map((order) => (
+                  <div key={order.id} className="orderRow">
+                    <div className="orderDate">{order.createdAt}</div>
+                    <div className="orderSummary">{order.summary}</div>
+                    <div className="orderPrice">{formatWon(order.totalPrice)}</div>
+                    <div className="orderStatusArea">
+                      <span className="orderStatusText">{order.status}</span>
+                      {order.status === '주문 접수' && (
+                        <button
+                          type="button"
+                          className="primaryBtn orderActionBtn"
+                          onClick={() => startMaking(order.id)}
+                        >
+                          제조 시작
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </section>
         </main>
       )}

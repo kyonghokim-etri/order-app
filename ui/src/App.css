@@ -252,20 +252,197 @@
   color: var(--text);
 }
 
-.placeholder {
+/* 관리자 화면 */
+
+.adminSection {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
   background: var(--surface);
+  padding: 14px 16px 16px;
   box-shadow: var(--shadow);
 }
 
-.placeholderTitle {
-  margin: 0 0 6px;
-  font-size: 18px;
+.adminSectionTitle {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
 }
 
-.placeholderDesc {
-  margin: 0;
+.adminDashboardRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .adminDashboardRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adminStatCard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f9fafb;
+}
+
+.adminStatLabel {
+  font-size: 13px;
   color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.adminStatValue {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.inventoryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 980px) {
+  .inventoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .inventoryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inventoryCard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inventoryName {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.inventoryCountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inventoryCount {
+  font-weight: 700;
+}
+
+.inventoryActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.squareBtn {
+  width: 34px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.squareBtn:hover {
+  background: var(--blue-50);
+}
+
+.stockStatusTag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stockStatus-정상 {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.stockStatus-주의 {
+  background: #fef9c3;
+  color: #92400e;
+}
+
+.stockStatus-품절 {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orderEmpty {
+  color: var(--muted);
+}
+
+.orderRow {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.7fr 0.8fr;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .orderRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .orderRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.orderDate {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.orderSummary {
+  text-align: left;
+}
+
+.orderPrice {
+  font-weight: 700;
+}
+
+.orderStatusArea {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.orderStatusText {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.orderActionBtn {
+  padding-inline: 10px;
+  margin-top: 0;
 }
