@@ -47,7 +47,8 @@ function App() {
       const data = await apiFetch('/api/menus')
       const nextMenus = (data?.menus ?? []).map((m) => ({
         ...m,
-        imageUrl: imageByMenuName[m.name] ?? m.imageUrl ?? '',
+        // DB에서 내려준 imageUrl을 최우선으로 사용
+        imageUrl: m.imageUrl ?? imageByMenuName[m.name] ?? '',
       }))
       setMenus(nextMenus)
     } catch (e) {
@@ -259,7 +260,7 @@ function App() {
                   <div className="menuImage">
                     <img
                       className="menuImageImg"
-                      src={menu.imageUrl || americanoIceImg}
+                      src={menu.imageUrl}
                       alt={`${menu.name} 이미지`}
                       loading="lazy"
                       decoding="async"
