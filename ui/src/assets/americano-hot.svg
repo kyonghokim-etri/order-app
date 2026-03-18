@@ -1,0 +1,42 @@
+<svg width="640" height="420" viewBox="0 0 640 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="70" y1="40" x2="560" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="mug" x1="260" y1="120" x2="380" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F3F4F6"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="40" y="30" width="560" height="360" rx="26" fill="url(#bg)" stroke="#E5E7EB" stroke-width="6"/>
+
+  <!-- steam -->
+  <g stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.7">
+    <path d="M285 85 C270 70 270 55 285 40"/>
+    <path d="M330 85 C315 70 315 55 330 40"/>
+    <path d="M375 85 C360 70 360 55 375 40"/>
+  </g>
+
+  <!-- mug -->
+  <path d="M240 140 C240 126 251 115 265 115 H375 C389 115 400 126 400 140 V290 C400 320 376 344 346 344 H294 C264 344 240 320 240 290 V140Z"
+        fill="url(#mug)" stroke="#9CA3AF" stroke-width="8"/>
+
+  <!-- coffee -->
+  <path d="M260 165 H380 V280 C380 300 364 316 344 316 H296 C276 316 260 300 260 280 V165Z"
+        fill="#7C4A2D"/>
+
+  <!-- mug handle -->
+  <path d="M402 170 H430 C455 170 475 190 475 215 C475 240 455 260 430 260 H402"
+        fill="none" stroke="#9CA3AF" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- saucer -->
+  <path d="M235 350 C260 370 380 370 405 350" stroke="#D1D5DB" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- label -->
+  <rect x="84" y="320" width="172" height="44" rx="14" fill="#2563EB"/>
+  <text x="170" y="349" text-anchor="middle" font-family="system-ui, Segoe UI, Roboto" font-size="18" font-weight="800" fill="white">
+    AMERICANO HOT
+  </text>
+</svg>

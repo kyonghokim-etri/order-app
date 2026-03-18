@@ -1,0 +1,271 @@
+.appShell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+.topNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--text);
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.tabBtn {
+  appearance: none;
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.tabBtn.active {
+  background: var(--blue);
+  color: #fff;
+}
+
+.tabBtn:focus-visible,
+.primaryBtn:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
+}
+
+.page {
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.menuGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 980px) {
+  .menuGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .menuGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.menuCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 14px 14px 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menuImage {
+  height: 120px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #f3f4f6 0%, #fafafa 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menuImageImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.menuTitle {
+  font-weight: 800;
+  color: var(--text);
+  text-align: left;
+}
+
+.menuPrice {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+}
+
+.menuDesc {
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.menuOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.primaryBtn {
+  margin-top: 6px;
+  appearance: none;
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primaryBtn:hover {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cartBox {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.cartHeader {
+  font-weight: 800;
+  color: var(--text);
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.cartBody {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .cartBody {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cartItems {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cartEmpty {
+  color: var(--muted);
+  padding: 10px 0;
+}
+
+.cartRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 10px;
+}
+
+.cartRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.cartRowLeft {
+  text-align: left;
+  color: var(--text);
+}
+
+.cartRowRight {
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.cartSummary {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--blue-50);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.totalLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.totalLabel {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.totalValue {
+  font-weight: 900;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.placeholder {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.placeholderTitle {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.placeholderDesc {
+  margin: 0;
+  color: var(--muted);
+}

@@ -1,0 +1,47 @@
+<svg width="640" height="420" viewBox="0 0 640 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="40" x2="560" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EFF6FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="40" y="30" width="560" height="360" rx="26" fill="url(#bg)" stroke="#E5E7EB" stroke-width="6"/>
+
+  <!-- straw -->
+  <path d="M380 70 L430 40" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>
+  <path d="M410 55 L445 40" stroke="#1D4ED8" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- glass outline -->
+  <path d="M220 110 H420 L400 340 C398 360 382 376 362 376 H278 C258 376 242 360 240 340 L220 110Z"
+        fill="url(#glass)" stroke="#9CA3AF" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- coffee -->
+  <path d="M245 210 H395 L382 330 C381 338 374 344 366 344 H274 C266 344 259 338 258 330 L245 210Z"
+        fill="#7C4A2D"/>
+
+  <!-- ice cubes -->
+  <g opacity="0.9" fill="#E0F2FE" stroke="#93C5FD" stroke-width="5">
+    <rect x="265" y="175" width="56" height="46" rx="10" transform="rotate(-8 265 175)"/>
+    <rect x="325" y="160" width="62" height="50" rx="10" transform="rotate(10 325 160)"/>
+    <rect x="295" y="210" width="64" height="52" rx="12" transform="rotate(-3 295 210)"/>
+  </g>
+
+  <!-- condensation -->
+  <g fill="#60A5FA" opacity="0.35">
+    <circle cx="245" cy="170" r="6"/>
+    <circle cx="410" cy="205" r="6"/>
+    <circle cx="270" cy="265" r="7"/>
+    <circle cx="395" cy="290" r="7"/>
+  </g>
+
+  <!-- label -->
+  <rect x="84" y="320" width="172" height="44" rx="14" fill="#2563EB"/>
+  <text x="170" y="349" text-anchor="middle" font-family="system-ui, Segoe UI, Roboto" font-size="18" font-weight="800" fill="white">
+    AMERICANO ICE
+  </text>
+</svg>

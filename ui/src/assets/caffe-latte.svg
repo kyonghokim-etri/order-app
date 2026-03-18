@@ -1,0 +1,44 @@
+<svg width="640" height="420" viewBox="0 0 640 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="40" x2="560" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EFF6FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="250" y1="120" x2="390" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F3F4F6"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="40" y="30" width="560" height="360" rx="26" fill="url(#bg)" stroke="#E5E7EB" stroke-width="6"/>
+
+  <!-- cup -->
+  <path d="M240 150 C240 134 253 121 269 121 H371 C387 121 400 134 400 150 V280 C400 316 371 345 335 345 H305 C269 345 240 316 240 280 V150Z"
+        fill="url(#cup)" stroke="#9CA3AF" stroke-width="8"/>
+
+  <!-- latte layers -->
+  <path d="M260 175 H380 V235 H260 V175Z" fill="#C0845A"/>
+  <path d="M260 235 H380 V285 C380 304 365 319 346 319 H294 C275 319 260 304 260 285 V235Z" fill="#8B5A3C"/>
+  <path d="M260 165 H380 V175 H260 V165Z" fill="#FDE68A" opacity="0.35"/>
+
+  <!-- foam art -->
+  <g opacity="0.95">
+    <path d="M320 185 C300 175 285 180 285 195 C285 215 310 222 320 235 C330 222 355 215 355 195 C355 180 340 175 320 185Z"
+          fill="#FFF7ED" stroke="#F3F4F6" stroke-width="4"/>
+    <path d="M320 198 C310 192 302 195 302 205 C302 216 315 219 320 226 C325 219 338 216 338 205 C338 195 330 192 320 198Z"
+          fill="#FFE4C7"/>
+  </g>
+
+  <!-- handle -->
+  <path d="M402 190 H430 C455 190 475 210 475 235 C475 260 455 280 430 280 H402"
+        fill="none" stroke="#9CA3AF" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- saucer -->
+  <path d="M230 355 C260 380 380 380 410 355" stroke="#D1D5DB" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- label -->
+  <rect x="84" y="320" width="150" height="44" rx="14" fill="#2563EB"/>
+  <text x="159" y="349" text-anchor="middle" font-family="system-ui, Segoe UI, Roboto" font-size="18" font-weight="800" fill="white">
+    CAFE LATTE
+  </text>
+</svg>
